@@ -37,7 +37,8 @@ def _accepted_document(value, *, missing: str, invalid: str):
 
 
 def lang_of(request) -> str:
-    if request and request.query_params.get("lang") == "en":
+    # Admission records are Bangla and English. Arabic uses the English copy.
+    if request and request.query_params.get("lang") in ("en", "ar"):
         return "en"
     return "bn"
 
@@ -89,7 +90,7 @@ class FeeScheduleRowSerializer(serializers.ModelSerializer):
     hifz = serializers.IntegerField(source="hifz_fee", allow_null=True)
 
     def get_name(self, obj):
-        lang = "en" if (self.context.get("request") and self.context["request"].query_params.get("lang") == "en") else "bn"
+        lang = "en" if (self.context.get("request") and self.context["request"].query_params.get("lang") in ("en", "ar")) else "bn"
         if lang == "bn" and obj.name_bn:
             return obj.name_bn
         return obj.name_en

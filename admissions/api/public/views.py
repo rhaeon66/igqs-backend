@@ -32,7 +32,7 @@ from admissions.receipts import issue_receipt, notify_staff_new_application
 
 class ApplyingClassListView(APIView):
     def get(self, request):
-        lang = "en" if request.query_params.get("lang") == "en" else "bn"
+        lang = "en" if request.query_params.get("lang") in ("en", "ar") else "bn"
         return Response(
             [
                 {"slug": grade.slug, "name": grade.localized("name", lang)}
@@ -46,14 +46,14 @@ class AdmissionInfoView(APIView):
         ctx = {"request": request}
         fees = AdmissionFee.objects.filter(is_active=True).select_related("grade")
         default_fee = fees.filter(grade__isnull=True).first()
-        lang = "en" if request.query_params.get("lang") == "en" else "bn"
+        lang = "en" if request.query_params.get("lang") in ("en", "ar") else "bn"
         schedules = []
         for track, title_en, title_bn in (
             (FeeTrack.BANGLA, "Bangla version", "বাংলা ভার্সন"),
             (FeeTrack.ENGLISH, "English version", "ইংরেজি ভার্সন"),
         ):
-            rows = FeeScheduleRow.objects.filter(track=track)
-            if not rows.exists():
+            rows = list(FeeScheduleRow.objects.filter(track=track))
+            if not rows:
                 continue
             schedules.append(
                 {
@@ -87,6 +87,8 @@ def phone_error_response(exc: PhoneError):
 
 class AdmissionApplicationCreateView(generics.CreateAPIView):
     serializer_class = AdmissionApplicationSerializer
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "admission_apply"
 
     def create(self, request, *args, **kwargs):
         data = request.data.copy()

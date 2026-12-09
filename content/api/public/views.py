@@ -1,6 +1,7 @@
 from django.utils import timezone
 from rest_framework import generics, status
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from content.models import (
@@ -32,6 +33,7 @@ from content.api.public.serializers import (
     HomeSectionSerializer,
     HomeStatSerializer,
     LeaderSerializer,
+    copy_of,
     lang_of,
     loc,
     NewsDetailSerializer,
@@ -124,7 +126,9 @@ class HomeView(APIView):
                     gallery, many=True, context=ctx(request)
                 ).data,
                 "curriculum_highlights": CurriculumGradeSerializer(
-                    CurriculumGrade.objects.filter(listed_on_curriculum=True),
+                    CurriculumGrade.objects.filter(listed_on_curriculum=True).prefetch_related(
+                        "subjects", "documents"
+                    ),
                     many=True,
                     context=ctx(request),
                 ).data,
@@ -142,6 +146,9 @@ class AboutView(APIView):
         home = HomeContent.objects.order_by("id").first()
         about_data["chairman_message"] = (
             loc(home, "chairman_message", lang_of(context)) if home else ""
+        )
+        about_data["chairman_message_texts"] = (
+            copy_of(home, "chairman_message") if home else {"bn": "", "en": "", "ar": ""}
         )
         return Response(
             {
@@ -234,3 +241,5 @@ class GalleryView(generics.ListAPIView):
 
 class ContactCreateView(generics.CreateAPIView):
     serializer_class = ContactMessageSerializer
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "contact_create"

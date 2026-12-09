@@ -6,7 +6,7 @@ from content.models import Event, GalleryAlbum, GalleryImage, NewsPost
 
 
 class StaffEventSerializer(SanitizeHtmlMixin, ClearUploadedImagesMixin, SlugFromTitleMixin, serializers.ModelSerializer):
-    html_fields = ("description_en", "description_bn")
+    html_fields = ("description_en", "description_bn", "description_ar")
     uploaded_image_fields = ("image",)
     image_src = serializers.SerializerMethodField()
     clear_image = serializers.BooleanField(required=False, write_only=True)
@@ -18,12 +18,14 @@ class StaffEventSerializer(SanitizeHtmlMixin, ClearUploadedImagesMixin, SlugFrom
             "slug",
             "title_en",
             "title_bn",
+            "title_ar",
             "start_at",
             "end_at",
             "location_en",
             "location_bn",
             "description_en",
             "description_bn",
+            "description_ar",
             "image",
             "clear_image",
             "image_url",
@@ -45,7 +47,7 @@ class StaffEventSerializer(SanitizeHtmlMixin, ClearUploadedImagesMixin, SlugFrom
 
 
 class StaffNewsSerializer(SanitizeHtmlMixin, ClearUploadedImagesMixin, SlugFromTitleMixin, serializers.ModelSerializer):
-    html_fields = ("description_en", "description_bn")
+    html_fields = ("description_en", "description_bn", "description_ar")
     uploaded_image_fields = ("featured_image",)
     image_src = serializers.SerializerMethodField()
     clear_featured_image = serializers.BooleanField(required=False, write_only=True)
@@ -57,9 +59,11 @@ class StaffNewsSerializer(SanitizeHtmlMixin, ClearUploadedImagesMixin, SlugFromT
             "slug",
             "title_en",
             "title_bn",
+            "title_ar",
             "category",
             "description_en",
             "description_bn",
+            "description_ar",
             "featured_image",
             "clear_featured_image",
             "featured_image_url",
@@ -109,9 +113,11 @@ class StaffGalleryAlbumSerializer(ClearUploadedImagesMixin, SlugFromTitleMixin, 
             "slug",
             "title_en",
             "title_bn",
+            "title_ar",
             "category",
             "description_en",
             "description_bn",
+            "description_ar",
             "cover_image",
             "clear_cover_image",
             "cover_image_url",

@@ -197,6 +197,8 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         # Public applicant/receipt lookup by ID — slows down ID enumeration.
         "admission_lookup": "30/min",
+        "admission_apply": "30/min",
+        "contact_create": "10/min",
     },
 }
 

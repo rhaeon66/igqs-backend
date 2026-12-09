@@ -172,6 +172,10 @@ class AdmissionApplication(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["mobile", "date_of_birth"], name="application_phone_dob"),
+            models.Index(fields=["status", "-created_at"], name="application_status_created"),
+        ]
         constraints = [
             models.UniqueConstraint(
                 fields=["transaction_id"],

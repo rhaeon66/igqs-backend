@@ -45,6 +45,7 @@ class StaffSiteSettingsSerializer(ClearUploadedImagesMixin, serializers.ModelSer
             "admission_open",
             "admission_announcement_en",
             "admission_announcement_bn",
+            "admission_announcement_ar",
         ]
 
     def get_logo_src(self, obj):
@@ -56,28 +57,46 @@ class StaffHomeContentSerializer(SanitizeHtmlMixin, ClearUploadedImagesMixin, se
     html_fields = (
         "welcome_en",
         "welcome_bn",
+        "welcome_ar",
         "about_preview_en",
         "about_preview_bn",
+        "about_preview_ar",
         "principal_message_en",
         "principal_message_bn",
+        "principal_message_ar",
         "chairman_message_en",
         "chairman_message_bn",
+        "chairman_message_ar",
         "goals_en",
         "goals_bn",
+        "goals_ar",
         "beacon_en",
         "beacon_bn",
+        "beacon_ar",
         "dreams_en",
         "dreams_bn",
+        "dreams_ar",
         "child_gain_en",
         "child_gain_bn",
+        "child_gain_ar",
         "holistic_en",
         "holistic_bn",
+        "holistic_ar",
         "admission_procedures_en",
         "admission_procedures_bn",
+        "admission_procedures_ar",
         "tuition_en",
         "tuition_bn",
+        "tuition_ar",
         "uniform_en",
         "uniform_bn",
+        "uniform_ar",
+        "portal_en",
+        "portal_bn",
+        "portal_ar",
+        "fee_pay_en",
+        "fee_pay_bn",
+        "fee_pay_ar",
     )
     clear_hero_image = serializers.BooleanField(required=False, write_only=True)
     clear_principal_photo = serializers.BooleanField(required=False, write_only=True)
@@ -89,62 +108,88 @@ class StaffHomeContentSerializer(SanitizeHtmlMixin, ClearUploadedImagesMixin, se
             "id",
             "hero_title_en",
             "hero_title_bn",
+            "hero_title_ar",
             "hero_subtitle_en",
             "hero_subtitle_bn",
+            "hero_subtitle_ar",
             "hero_image",
             "clear_hero_image",
             "hero_image_url",
             "welcome_en",
             "welcome_bn",
+            "welcome_ar",
             "about_preview_en",
             "about_preview_bn",
+            "about_preview_ar",
             "principal_name_en",
             "principal_name_bn",
+            "principal_name_ar",
             "principal_title_en",
             "principal_title_bn",
+            "principal_title_ar",
             "principal_message_en",
             "principal_message_bn",
+            "principal_message_ar",
             "principal_photo",
             "clear_principal_photo",
             "principal_photo_url",
             "chairman_name_en",
             "chairman_name_bn",
+            "chairman_name_ar",
             "chairman_title_en",
             "chairman_title_bn",
+            "chairman_title_ar",
             "chairman_message_en",
             "chairman_message_bn",
+            "chairman_message_ar",
             "chairman_photo",
             "clear_chairman_photo",
             "chairman_photo_url",
             "goals_en",
             "goals_bn",
+            "goals_ar",
             "beacon_en",
             "beacon_bn",
+            "beacon_ar",
             "dreams_en",
             "dreams_bn",
+            "dreams_ar",
             "child_gain_en",
             "child_gain_bn",
+            "child_gain_ar",
             "holistic_en",
             "holistic_bn",
+            "holistic_ar",
             "admission_procedures_en",
             "admission_procedures_bn",
+            "admission_procedures_ar",
             "tuition_en",
             "tuition_bn",
+            "tuition_ar",
             "uniform_en",
             "uniform_bn",
+            "uniform_ar",
+            "portal_en",
+            "portal_bn",
+            "portal_ar",
+            "fee_pay_en",
+            "fee_pay_bn",
+            "fee_pay_ar",
         ]
 
 
 class StaffHomeSectionSerializer(SanitizeHtmlMixin, serializers.ModelSerializer):
-    html_fields = ("description_en", "description_bn")
+    html_fields = ("description_en", "description_bn", "description_ar")
     class Meta:
         model = HomeSection
         fields = [
             "id",
             "title_en",
             "title_bn",
+            "title_ar",
             "description_en",
             "description_bn",
+            "description_ar",
             "order",
         ]
 
@@ -164,11 +209,11 @@ class StaffHeroSlideSerializer(serializers.ModelSerializer):
 class StaffHomeStatSerializer(serializers.ModelSerializer):
     class Meta:
         model = HomeStat
-        fields = ["id", "value", "label_en", "label_bn", "icon", "order"]
+        fields = ["id", "value", "label_en", "label_bn", "label_ar", "icon", "order"]
 
 
 class StaffWhyChooseSerializer(SanitizeHtmlMixin, ClearUploadedImagesMixin, serializers.ModelSerializer):
-    html_fields = ("description_en", "description_bn")
+    html_fields = ("description_en", "description_bn", "description_ar")
     uploaded_image_fields = ("image",)
     clear_image = serializers.BooleanField(required=False, write_only=True)
     image_src = serializers.SerializerMethodField()
@@ -179,8 +224,10 @@ class StaffWhyChooseSerializer(SanitizeHtmlMixin, ClearUploadedImagesMixin, seri
             "id",
             "title_en",
             "title_bn",
+            "title_ar",
             "description_en",
             "description_bn",
+            "description_ar",
             "icon",
             "image",
             "clear_image",
@@ -194,7 +241,7 @@ class StaffWhyChooseSerializer(SanitizeHtmlMixin, ClearUploadedImagesMixin, seri
 
 
 class StaffTestimonialSerializer(SanitizeHtmlMixin, ClearUploadedImagesMixin, serializers.ModelSerializer):
-    html_fields = ("quote_en", "quote_bn")
+    html_fields = ("quote_en", "quote_bn", "quote_ar")
     uploaded_image_fields = ("image",)
     clear_image = serializers.BooleanField(required=False, write_only=True)
     image_src = serializers.SerializerMethodField()
@@ -208,6 +255,7 @@ class StaffTestimonialSerializer(SanitizeHtmlMixin, ClearUploadedImagesMixin, se
             "role",
             "quote_en",
             "quote_bn",
+            "quote_ar",
             "spoken_on",
             "rating",
             "facebook_url",

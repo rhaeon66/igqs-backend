@@ -20,9 +20,11 @@ class StaffSubjectSerializer(serializers.ModelSerializer):
             "grade",
             "name_en",
             "name_bn",
+            "name_ar",
             "category",
             "description_en",
             "description_bn",
+            "description_ar",
             "order",
         ]
 
@@ -43,6 +45,7 @@ class StaffCurriculumDocumentSerializer(
             "grade",
             "title_en",
             "title_bn",
+            "title_ar",
             "file",
             "clear_file",
             "file_url",
@@ -55,7 +58,7 @@ class StaffCurriculumDocumentSerializer(
 
 
 class StaffCurriculumGradeSerializer(SanitizeHtmlMixin, SlugFromTitleMixin, serializers.ModelSerializer):
-    html_fields = ("description_en", "description_bn")
+    html_fields = ("description_en", "description_bn", "description_ar")
     subjects = StaffSubjectSerializer(many=True, read_only=True)
     documents = StaffCurriculumDocumentSerializer(many=True, read_only=True)
     # Admission fee lives on a separate AdmissionFee row (one per grade), not
@@ -71,8 +74,10 @@ class StaffCurriculumGradeSerializer(SanitizeHtmlMixin, SlugFromTitleMixin, seri
             "slug",
             "name_en",
             "name_bn",
+            "name_ar",
             "description_en",
             "description_bn",
+            "description_ar",
             "order",
             "open_for_admission",
             "listed_on_curriculum",
