@@ -2,11 +2,14 @@ from rest_framework import serializers
 
 from content.api.public.serializers import abs_url
 from content.api.staff.serializers.mixins import ClearUploadedImagesMixin, SanitizeHtmlMixin
+from content.api.public.serializers import media_or_static
 from content.models import (
     HeroSlide,
     HomeContent,
     HomeSection,
     HomeStat,
+    PageBlock,
+    SectionImage,
     SiteSettings,
     Testimonial,
     WhyChooseItem,
@@ -178,8 +181,12 @@ class StaffHomeContentSerializer(SanitizeHtmlMixin, ClearUploadedImagesMixin, se
         ]
 
 
-class StaffHomeSectionSerializer(SanitizeHtmlMixin, serializers.ModelSerializer):
+class StaffHomeSectionSerializer(SanitizeHtmlMixin, ClearUploadedImagesMixin, serializers.ModelSerializer):
     html_fields = ("description_en", "description_bn", "description_ar")
+    uploaded_image_fields = ("image",)
+    clear_image = serializers.BooleanField(required=False, write_only=True)
+    image_src = serializers.SerializerMethodField()
+
     class Meta:
         model = HomeSection
         fields = [
@@ -190,8 +197,71 @@ class StaffHomeSectionSerializer(SanitizeHtmlMixin, serializers.ModelSerializer)
             "description_en",
             "description_bn",
             "description_ar",
+            "image",
+            "clear_image",
+            "image_url",
+            "image_src",
             "order",
         ]
+
+    def get_image_src(self, obj):
+        return media_or_static(self.context.get("request"), obj.image_src)
+
+
+class StaffSectionImageSerializer(ClearUploadedImagesMixin, serializers.ModelSerializer):
+    uploaded_image_fields = ("image",)
+    clear_image = serializers.BooleanField(required=False, write_only=True)
+    image_src = serializers.SerializerMethodField()
+
+    class Meta:
+        model = SectionImage
+        fields = ["id", "page", "key", "image", "clear_image", "image_url", "image_src"]
+
+    def get_image_src(self, obj):
+        return media_or_static(self.context.get("request"), obj.image_src)
+
+
+class StaffPageBlockSerializer(SanitizeHtmlMixin, ClearUploadedImagesMixin, serializers.ModelSerializer):
+    html_fields = ("body_en", "body_bn", "body_ar")
+    uploaded_image_fields = ("image",)
+    clear_image = serializers.BooleanField(required=False, write_only=True)
+    image_src = serializers.SerializerMethodField()
+
+    class Meta:
+        model = PageBlock
+        fields = [
+            "id",
+            "page",
+            "section",
+            "slug",
+            "title_en",
+            "title_bn",
+            "title_ar",
+            "body_en",
+            "body_bn",
+            "body_ar",
+            "image",
+            "clear_image",
+            "image_url",
+            "image_src",
+            "icon",
+            "order",
+        ]
+        extra_kwargs = {"slug": {"required": False, "allow_blank": True}}
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        if not attrs.get("slug") and not getattr(self.instance, "slug", ""):
+            from content.api.staff.serializers.mixins import unique_slug
+
+            title = attrs.get("title_en") or attrs.get("body_en") or attrs.get("section") or "block"
+            attrs["slug"] = unique_slug(PageBlock, title, self.instance)
+        elif attrs.get("slug") == "":
+            attrs.pop("slug")
+        return attrs
+
+    def get_image_src(self, obj):
+        return media_or_static(self.context.get("request"), obj.image_src)
 
 
 class StaffHeroSlideSerializer(serializers.ModelSerializer):

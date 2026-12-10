@@ -8,6 +8,8 @@ from content.api.staff import views as staff_views
 router = DefaultRouter()
 router.register("staff/hero-slides", staff_views.HeroSlideViewSet, basename="staff-hero-slides")
 router.register("staff/sections", staff_views.HomeSectionViewSet, basename="staff-sections")
+router.register("staff/section-images", staff_views.SectionImageViewSet, basename="staff-section-images")
+router.register("staff/blocks", staff_views.PageBlockViewSet, basename="staff-blocks")
 router.register("staff/highlights", staff_views.HomeStatViewSet, basename="staff-highlights")
 router.register("staff/why-choose", staff_views.WhyChooseViewSet, basename="staff-why-choose")
 router.register("staff/testimonials", staff_views.TestimonialViewSet, basename="staff-testimonials")
@@ -36,6 +38,7 @@ urlpatterns = [
     path("news/<slug:slug>/", views.NewsDetailView.as_view()),
     path("gallery/", views.GalleryView.as_view()),
     path("contact/", views.ContactCreateView.as_view()),
+    path("section-images/", views.SectionImageListView.as_view()),
     path("staff/site/", staff_views.StaffSiteView.as_view()),
     path("staff/home/", staff_views.StaffHomeView.as_view()),
     path("staff/about/", staff_views.StaffAboutView.as_view()),

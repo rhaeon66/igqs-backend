@@ -158,6 +158,8 @@ class HomeSection(BilingualMixin, models.Model):
     description_en = models.TextField()
     description_bn = models.TextField(blank=True)
     description_ar = models.TextField(blank=True)
+    image = models.ImageField(upload_to="sections/", blank=True)
+    image_url = models.URLField(blank=True)
     order = models.PositiveIntegerField(default=0)
 
     class Meta:
@@ -165,6 +167,69 @@ class HomeSection(BilingualMixin, models.Model):
 
     def __str__(self) -> str:
         return self.title_en
+
+    @property
+    def image_src(self) -> str:
+        if self.image:
+            return self.image.url
+        return self.image_url
+
+
+class SectionImage(models.Model):
+    """One photo for a public section. Staff can upload, replace, or remove it."""
+
+    page = models.CharField(max_length=40)
+    key = models.SlugField(max_length=80)
+    image = models.ImageField(upload_to="sections/", blank=True)
+    image_url = models.URLField(blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["page", "key"], name="section_image_page_key"),
+        ]
+        ordering = ["page", "key"]
+
+    def __str__(self) -> str:
+        return f"{self.page}:{self.key}"
+
+    @property
+    def image_src(self) -> str:
+        if self.image:
+            return self.image.url
+        return self.image_url
+
+
+class PageBlock(BilingualMixin, models.Model):
+    """A card or paragraph inside a public section, edited from the admin."""
+
+    page = models.CharField(max_length=40, default="home")
+    section = models.CharField(max_length=40)
+    slug = models.SlugField(max_length=80, unique=True)
+    title_en = models.CharField(max_length=400, blank=True)
+    title_bn = models.CharField(max_length=400, blank=True)
+    title_ar = models.CharField(max_length=400, blank=True)
+    body_en = models.TextField(blank=True)
+    body_bn = models.TextField(blank=True)
+    body_ar = models.TextField(blank=True)
+    image = models.ImageField(upload_to="blocks/", blank=True)
+    image_url = models.URLField(blank=True)
+    icon = models.CharField(max_length=40, blank=True)
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["page", "section", "order", "id"]
+        indexes = [
+            models.Index(fields=["page", "section", "order"], name="block_page_section"),
+        ]
+
+    def __str__(self) -> str:
+        return self.title_en or self.slug
+
+    @property
+    def image_src(self) -> str:
+        if self.image:
+            return self.image.url
+        return self.image_url
 
 
 class HeroSlide(models.Model):
@@ -389,6 +454,8 @@ class CurriculumGrade(BilingualMixin, models.Model):
     description_en = models.TextField()
     description_bn = models.TextField()
     description_ar = models.TextField(blank=True)
+    image = models.ImageField(upload_to="curriculum/", blank=True)
+    image_url = models.URLField(blank=True)
     order = models.PositiveIntegerField(default=0)
     open_for_admission = models.BooleanField(default=False)
     listed_on_curriculum = models.BooleanField(default=True)
@@ -401,6 +468,12 @@ class CurriculumGrade(BilingualMixin, models.Model):
 
     def __str__(self) -> str:
         return self.name_en
+
+    @property
+    def image_src(self) -> str:
+        if self.image:
+            return self.image.url
+        return self.image_url
 
     @property
     def fee_amount(self) -> str:

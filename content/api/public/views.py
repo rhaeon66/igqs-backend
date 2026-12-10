@@ -14,6 +14,8 @@ from content.models import (
     HomeContent,
     HomeSection,
     HomeStat,
+    PageBlock,
+    SectionImage,
     Leader,
     NewsPost,
     PersonPanel,
@@ -32,6 +34,7 @@ from content.api.public.serializers import (
     HomeContentSerializer,
     HomeSectionSerializer,
     HomeStatSerializer,
+    PageBlockSerializer,
     LeaderSerializer,
     copy_of,
     lang_of,
@@ -42,7 +45,26 @@ from content.api.public.serializers import (
     TestimonialSerializer,
     WhyChooseSerializer,
     abs_url,
+    media_or_static,
 )
+
+
+def section_image_map(request, page: str) -> dict:
+    found = {}
+    for row in SectionImage.objects.filter(page=page):
+        src = media_or_static(request, row.image_src)
+        if src:
+            found[row.key] = src
+    return found
+
+
+def page_blocks(request) -> dict:
+    grouped: dict = {}
+    for row in PageBlock.objects.all():
+        grouped.setdefault(row.section, []).append(
+            PageBlockSerializer(row, context=ctx(request)).data
+        )
+    return grouped
 
 
 def ctx(request):
@@ -132,6 +154,8 @@ class HomeView(APIView):
                     many=True,
                     context=ctx(request),
                 ).data,
+                "section_images": section_image_map(request, "home"),
+                "blocks": page_blocks(request),
             }
         )
 
@@ -159,8 +183,17 @@ class AboutView(APIView):
                 "facilities": FacilitySerializer(
                     Facility.objects.all(), many=True, context=ctx(request)
                 ).data,
+                "section_images": section_image_map(request, "about"),
             }
         )
+
+
+class SectionImageListView(APIView):
+    def get(self, request):
+        page = request.query_params.get("page") or ""
+        if not page:
+            return Response({})
+        return Response(section_image_map(request, page))
 
 
 class CurriculumInstructionView(APIView):

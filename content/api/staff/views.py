@@ -20,6 +20,8 @@ from content.api.staff.serializers import (
     StaffHomeContentSerializer,
     StaffHomeSectionSerializer,
     StaffHomeStatSerializer,
+    StaffPageBlockSerializer,
+    StaffSectionImageSerializer,
     StaffLeaderSerializer,
     StaffNewsSerializer,
     StaffSiteSettingsSerializer,
@@ -41,6 +43,8 @@ from content.models import (
     HomeContent,
     HomeSection,
     HomeStat,
+    PageBlock,
+    SectionImage,
     Leader,
     NewsPost,
     SiteSettings,
@@ -132,6 +136,36 @@ class HeroSlideViewSet(StaffModelViewSet):
 class HomeSectionViewSet(StaffModelViewSet):
     queryset = HomeSection.objects.all()
     serializer_class = StaffHomeSectionSerializer
+
+
+class SectionImageViewSet(StaffModelViewSet):
+    queryset = SectionImage.objects.all()
+    serializer_class = StaffSectionImageSerializer
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        page = self.request.query_params.get("page")
+        key = self.request.query_params.get("key")
+        if page:
+            qs = qs.filter(page=page)
+        if key:
+            qs = qs.filter(key=key)
+        return qs
+
+
+class PageBlockViewSet(StaffModelViewSet):
+    queryset = PageBlock.objects.all()
+    serializer_class = StaffPageBlockSerializer
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        page = self.request.query_params.get("page")
+        section = self.request.query_params.get("section")
+        if page:
+            qs = qs.filter(page=page)
+        if section:
+            qs = qs.filter(section=section)
+        return qs
 
 
 class HomeStatViewSet(StaffModelViewSet):

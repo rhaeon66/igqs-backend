@@ -1,11 +1,10 @@
 from rest_framework import serializers
 
 from admissions.eligibility import parse_fee_amount, set_class_fee
-from content.api.public.serializers import abs_url
+from content.api.public.serializers import abs_url, media_or_static
 from content.api.staff.serializers.mixins import (
     ClearUploadedImagesMixin,
     SanitizeHtmlMixin,
-    SlugFromTitleMixin,
     unique_slug,
     wants_new_slug,
 )
@@ -57,8 +56,11 @@ class StaffCurriculumDocumentSerializer(
         return abs_url(self.context.get("request"), obj.download_url)
 
 
-class StaffCurriculumGradeSerializer(SanitizeHtmlMixin, SlugFromTitleMixin, serializers.ModelSerializer):
+class StaffCurriculumGradeSerializer(SanitizeHtmlMixin, ClearUploadedImagesMixin, serializers.ModelSerializer):
     html_fields = ("description_en", "description_bn", "description_ar")
+    uploaded_image_fields = ("image",)
+    clear_image = serializers.BooleanField(required=False, write_only=True)
+    image_src = serializers.SerializerMethodField()
     subjects = StaffSubjectSerializer(many=True, read_only=True)
     documents = StaffCurriculumDocumentSerializer(many=True, read_only=True)
     # Admission fee lives on a separate AdmissionFee row (one per grade), not
@@ -78,6 +80,10 @@ class StaffCurriculumGradeSerializer(SanitizeHtmlMixin, SlugFromTitleMixin, seri
             "description_en",
             "description_bn",
             "description_ar",
+            "image",
+            "clear_image",
+            "image_url",
+            "image_src",
             "order",
             "open_for_admission",
             "listed_on_curriculum",
@@ -87,7 +93,11 @@ class StaffCurriculumGradeSerializer(SanitizeHtmlMixin, SlugFromTitleMixin, seri
         ]
         extra_kwargs = {"slug": {"required": False, "allow_blank": True}}
 
+    def get_image_src(self, obj):
+        return media_or_static(self.context.get("request"), obj.image_src)
+
     def validate(self, attrs):
+        attrs = super().validate(attrs)
         if wants_new_slug(self, attrs):
             name = attrs.get("name_en") or getattr(self.instance, "name_en", "")
             attrs["slug"] = unique_slug(CurriculumGrade, name, self.instance)

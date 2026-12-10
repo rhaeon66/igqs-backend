@@ -11,6 +11,7 @@ from content.models import (
     GalleryImage,
     HomeContent,
     HomeSection,
+    PageBlock,
     HomeStat,
     Leader,
     NewsPost,
@@ -51,6 +52,17 @@ def abs_url(request, path: str) -> str:
     if request:
         return request.build_absolute_uri(path)
     return path
+
+
+def media_or_static(request, path: str) -> str:
+    """Uploaded media is absolute. Files in the site's public folder stay relative."""
+    if not path:
+        return ""
+    if path.startswith("http"):
+        return path
+    if path.startswith("/") and not path.startswith("/media/"):
+        return path
+    return abs_url(request, path)
 
 
 class SiteSettingsSerializer(serializers.ModelSerializer):
@@ -281,16 +293,20 @@ class HomeContentSerializer(serializers.ModelSerializer):
 class HomeSectionSerializer(serializers.ModelSerializer):
     title = serializers.SerializerMethodField()
     description = serializers.SerializerMethodField()
+    image = serializers.SerializerMethodField()
 
     class Meta:
         model = HomeSection
-        fields = ["id", "title", "description"]
+        fields = ["id", "title", "description", "image"]
 
     def get_title(self, obj):
         return loc(obj, "title", lang_of(self.context))
 
     def get_description(self, obj):
         return loc(obj, "description", lang_of(self.context))
+
+    def get_image(self, obj):
+        return media_or_static(self.context.get("request"), obj.image_src)
 
 
 class HomeStatSerializer(serializers.ModelSerializer):
@@ -490,12 +506,13 @@ class CurriculumGradeSerializer(serializers.ModelSerializer):
     name = serializers.SerializerMethodField()
     description = serializers.SerializerMethodField()
     description_texts = serializers.SerializerMethodField()
+    image = serializers.SerializerMethodField()
     subjects = SubjectSerializer(many=True, read_only=True)
     documents = CurriculumDocumentSerializer(many=True, read_only=True)
 
     class Meta:
         model = CurriculumGrade
-        fields = ["id", "slug", "name", "description", "description_texts", "subjects", "documents"]
+        fields = ["id", "slug", "name", "description", "description_texts", "image", "subjects", "documents"]
 
     def get_name(self, obj):
         return loc(obj, "name", lang_of(self.context))
@@ -505,6 +522,36 @@ class CurriculumGradeSerializer(serializers.ModelSerializer):
 
     def get_description_texts(self, obj):
         return copy_of(obj, "description")
+
+    def get_image(self, obj):
+        return media_or_static(self.context.get("request"), obj.image_src)
+
+
+class PageBlockSerializer(serializers.ModelSerializer):
+    title = serializers.SerializerMethodField()
+    title_texts = serializers.SerializerMethodField()
+    body = serializers.SerializerMethodField()
+    body_texts = serializers.SerializerMethodField()
+    image = serializers.SerializerMethodField()
+
+    class Meta:
+        model = PageBlock
+        fields = ["slug", "section", "title", "title_texts", "body", "body_texts", "image", "icon", "order"]
+
+    def get_title(self, obj):
+        return loc(obj, "title", lang_of(self.context))
+
+    def get_title_texts(self, obj):
+        return copy_of(obj, "title")
+
+    def get_body(self, obj):
+        return loc(obj, "body", lang_of(self.context))
+
+    def get_body_texts(self, obj):
+        return copy_of(obj, "body")
+
+    def get_image(self, obj):
+        return media_or_static(self.context.get("request"), obj.image_src)
 
 
 class EventListSerializer(serializers.ModelSerializer):
