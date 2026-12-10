@@ -163,7 +163,7 @@ def homepage_blocks():
 
     cultural = [
         ("cultural-qiraat", "/home/cultural/cultural-qiraat.jpg", "হদর ও তারতিলসহ বিশুদ্ধ কিরাত প্রশিক্ষণ", "Training in authentic Quranic recitation (Tilawat) and Qira'at, incorporating Hadr (rapid recitation) and Tartil (measured, rhythmic recitation).", "التدريب على التلاوة القرآنية الأصيلة والقراءات، مع تضمين أسلوبي الحدر (التلاوة السريعة) والترتيل (التلاوة المتأنية ذات الإيقاع المنتظم)."),
-        ("cultural-music", "/home/cultural/cultural-music.jpg", "ইসলামিক সংগীত প্রশিক্ষণ", "Islamic Music Training", "التدريب على الموسيقى الإسلامية"),
+        ("cultural-music", "/home/cultural/cultural-nasheed.jpg", "ইসলামিক সংগীত প্রশিক্ষণ", "Islamic Music Training", "التدريب على الموسيقى الإسلامية"),
         ("cultural-calligraphy", "/home/cultural/cultural-calligraphy.jpg", "ড্রয়িং-ক্রাফট (আর্ট চারুলিপি)", "Drawing & Craft: Art & Calligraphy", "الرسم والأعمال اليدوية: الفن والخط"),
         ("cultural-recitation", "/home/cultural/cultural-recitation.jpg", "আবৃত্তি ও উপস্থাপনা", "Recitation & Presentation", "الإلقاء والعرض"),
         ("cultural-acting", "/home/cultural/cultural-acting.jpg", "অভিনয় প্রশিক্ষণ", "Acting Training", "تدريب على التمثيل"),
